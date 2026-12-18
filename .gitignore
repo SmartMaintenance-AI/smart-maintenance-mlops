@@ -257,3 +257,10 @@ credentials.json
 # Systeme
 .DS_Store
 Thumbs.db
+
+# Données générées automatiquement
+data/processed/
+
+# Modèles générés localement
+*.pkl
+*.joblib
