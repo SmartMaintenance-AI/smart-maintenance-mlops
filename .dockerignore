@@ -1,13 +1,49 @@
+# Git
 .git
 .github
+
+# Environnements virtuels
 .venv
 venv
+env
+
+# Python
 __pycache__
+**/__pycache__
+*.pyc
+
+# Jupyter
+notebooks
 .ipynb_checkpoints
+
+# MLflow
 mlruns
 mlartifacts
 mlflow.db
+mlflow.db-*
+
+# Donnees generees
+data/processed/
+reports/
+
+# Modeles generes
+**/*.pkl
+**/*.joblib
+api/model/champion.json
+
+# Tests : fichiers temporaires uniquement
+.pytest_cache
+.coverage
+
+# Secrets
 .env
 .env.*
-notebooks
-.pytest_cache
+credentials.json
+
+# IDE
+.vscode
+.idea
+
+# Systeme
+.DS_Store
+Thumbs.db
