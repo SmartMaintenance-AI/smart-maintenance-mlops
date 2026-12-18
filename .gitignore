@@ -258,9 +258,10 @@ credentials.json
 .DS_Store
 Thumbs.db
 
-# Données générées automatiquement
+# Données et modèles générés
 data/processed/
-
-# Modèles générés localement
 *.pkl
 *.joblib
+
+# Rapports générés
+reports/
