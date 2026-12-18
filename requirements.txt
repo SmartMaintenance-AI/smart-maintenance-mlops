@@ -7,3 +7,4 @@ fastapi
 uvicorn
 xgboost
 joblib
+mlflow>=3.0,<4
