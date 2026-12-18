@@ -266,3 +266,5 @@ data/processed/
 
 # Rapports générés
 reports/
+# Export du modele Champion
+api/model/champion.json
