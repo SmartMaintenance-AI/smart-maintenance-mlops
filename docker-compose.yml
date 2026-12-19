@@ -1,0 +1,104 @@
+name: smartmaintenance
+
+services:
+
+  # Service FastAPI
+  api:
+    image: smart-maintenance-mlops:1.0
+
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    volumes:
+      - champion_data:/app/api/model:ro
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json, urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3))['model_loaded']"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+    restart: unless-stopped
+
+
+  # Serveur MLflow
+  mlflow:
+    image: smart-maintenance-mlops:1.0
+
+    command:
+      - mlflow
+      - server
+      - --backend-store-uri
+      - sqlite:////mlflow/mlflow.db
+      - --serve-artifacts
+      - --artifacts-destination
+      - /mlflow/mlartifacts
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "5000"
+      - --allowed-hosts
+      - "mlflow:5000,localhost:*,127.0.0.1:*"
+      - --workers
+      - "1"
+
+    ports:
+      - "127.0.0.1:5001:5000"
+
+    volumes:
+      - mlflow_data:/mlflow
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+    restart: unless-stopped
+
+
+  # Service entrainement et exportation
+  trainer:
+    image: smart-maintenance-mlops:1.0
+
+    profiles:
+      - tools
+
+    environment:
+      MLFLOW_TRACKING_URI: "http://mlflow:5000"
+
+    volumes:
+      - processed_data:/app/data/processed
+      - champion_data:/app/api/model
+      - reports_data:/app/reports
+
+    depends_on:
+      mlflow:
+        condition: service_healthy
+
+    command:
+      - python
+      - -m
+      - training.train_mlflow
+
+
+# Volumes persistants
+volumes:
+  mlflow_data:
+  processed_data:
+  champion_data:
+  reports_data:
