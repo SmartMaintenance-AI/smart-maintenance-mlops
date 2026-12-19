@@ -5,6 +5,7 @@ FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV PIP_NO_CACHE_DIR=1
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 
 # Dossier de travail
 WORKDIR /app
@@ -17,9 +18,18 @@ RUN apt-get update && \
 # Copier les requirements
 COPY requirements.txt requirements-dev.txt ./
 
-# Installer les dependances Python
-RUN python -m pip install --upgrade pip && \
-    python -m pip install -r requirements-dev.txt
+# Installation propre depuis PyPI
+RUN python -m pip --isolated install \
+    --index-url https://pypi.org/simple \
+    --no-cache-dir \
+    --prefer-binary \
+    -r requirements-dev.txt
+
+# Verification de la compatibilite des dependances
+RUN python -m pip check
+
+# Verification des bibliotheques principales
+RUN python -c "import numpy; import pandas; import sklearn; import xgboost; import sqlalchemy; import mlflow.server; import fastapi; import uvicorn; print('Toutes les bibliotheques fonctionnent')"
 
 # Copier le projet
 COPY . .
