@@ -1,6 +1,6 @@
 # Image Python de base
 FROM python:3.13-slim
-
+LABEL org.opencontainers.image.source="https://github.com/SmartMaintenance-AI/smart-maintenance-mlops"
 # Variables d'environnement
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
