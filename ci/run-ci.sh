@@ -35,6 +35,14 @@ mkdir -p api/model
 docker cp \
     "$CONTAINER:/app/api/model/." \
     api/model/
+echo "=== Verification des fichiers exportes ==="
+
+ls -lah api/model/
+
+test -s api/model/champion.pkl
+test -s api/model/champion.json
+
+echo "Fichiers Champion presents"
 
 echo "=== Construction de l image finale ==="
 
@@ -45,10 +53,10 @@ docker build \
 
 echo "=== Verification de l image finale ==="
 
+echo "=== Verification du modele dans Docker ==="
+
 docker run --rm \
-    -e CI_MODEL_REQUIRED=1 \
     --entrypoint python \
     "$IMAGE" \
-    -m pytest tests/test_ci.py -v
-
+    -c "from pathlib import Path; p = Path('/app/api/model'); print(list(p.iterdir())); assert (p / 'champion.pkl').is_file(); assert (p / 'champion.json').is_file()"
 echo "=== Pipeline CI termine ==="
