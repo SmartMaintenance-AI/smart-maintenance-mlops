@@ -39,3 +39,29 @@ Module : MLOps
 Année universitaire : 2026-2027
 
 Enseignant : Bilel Amdouni.
+## CI/CD avec GitHub Actions
+
+![CI/CD](https://github.com/SmartMaintenance-AI/smart-maintenance-mlops/actions/workflows/ci.yml/badge.svg?branch=develop)
+
+Le projet utilise GitHub Actions pour automatiser :
+
+- La préparation des données
+- L'entraînement des modèles
+- La gestion du modèle Champion
+- Les tests automatisés
+- La construction Docker
+- La publication sur GHCR
+
+### Déploiement depuis GHCR
+
+```bash
+docker pull ghcr.io/smartmaintenance-ai/smart-maintenance-mlops:develop
+
+docker run -d --name smartmaintenance-cicd \
+  -p 127.0.0.1:8001:8000 \
+  ghcr.io/smartmaintenance-ai/smart-maintenance-mlops:develop
+```
+
+### Documentation API
+
+http://127.0.0.1:8001/docs
