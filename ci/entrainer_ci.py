@@ -14,7 +14,8 @@ TRACKING_URI = "http://127.0.0.1:5000"
 
 # Adapter aux noms des scripts des J2, J4 et J5
 MODULES = [
-    "training.preprocess",
+    "data.prepare_data",
+    "data.split_data",
     "training.train_mlflow",
     "registry.register_model",
     "registry.exporter_modele",
