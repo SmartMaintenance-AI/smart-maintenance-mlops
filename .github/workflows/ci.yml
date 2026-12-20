@@ -50,14 +50,11 @@ jobs:
       - name: Publication Docker
         if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
         run: |
-          docker tag smart-maintenance-mlops:ci \
-            "$IMAGE_NAME:develop"
+            docker tag smart-maintenance-mlops:ci "$IMAGE_NAME:develop"
+            docker tag smart-maintenance-mlops:ci "$IMAGE_NAME:sha-${GITHUB_SHA:0:12}"
 
-          docker tag smart-maintenance-mlops:ci \
-            "$IMAGE_NAME:sha-${GITHUB_SHA:0:12}"
-
-          docker push "$IMAGE_NAME:develop"
-          docker push "$IMAGE_NAME:sha-${GITHUB_SHA:0:12}"
+            docker push --platform linux/amd64 "$IMAGE_NAME:develop"
+            docker push --platform linux/amd64 "$IMAGE_NAME:sha-${GITHUB_SHA:0:12}"
 
       - name: Deconnexion GHCR
         if: always()
