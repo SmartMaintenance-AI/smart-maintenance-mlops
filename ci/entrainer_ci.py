@@ -18,6 +18,7 @@ MODULES = [
     "data.split_data",
     "training.train_mlflow",
     "registry.register_model",
+    "ci.assign_champion",
     "registry.exporter_modele",
 ]
 

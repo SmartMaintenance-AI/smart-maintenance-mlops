@@ -1,6 +1,6 @@
 from sklearn.model_selection import train_test_split
 
-from prepare_data import prepare_data, DATA_DIR, TARGET
+from data.prepare_data import prepare_data, DATA_DIR, TARGET
 
 
 def split_data():
