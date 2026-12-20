@@ -1,0 +1,64 @@
+name: SmartMaintenance CI-CD
+
+on:
+  push:
+    branches:
+      - develop
+      - "projet-*"
+
+  pull_request:
+    branches:
+      - develop
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE_NAME: ghcr.io/smartmaintenance-ai/smart-maintenance-mlops
+
+jobs:
+
+  ci-cd:
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 90
+
+    steps:
+
+      - name: Checkout du projet
+        uses: actions/checkout@v4
+
+      - name: Verification Docker
+        run: docker version
+
+      - name: Entrainement, tests et construction
+        run: bash ci/run-ci.sh smart-maintenance-mlops:ci
+
+      - name: Connexion GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io \
+            -u "$GITHUB_ACTOR" \
+            --password-stdin
+
+      - name: Publication Docker
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        run: |
+          docker tag smart-maintenance-mlops:ci \
+            "$IMAGE_NAME:develop"
+
+          docker tag smart-maintenance-mlops:ci \
+            "$IMAGE_NAME:sha-${GITHUB_SHA:0:12}"
+
+          docker push "$IMAGE_NAME:develop"
+          docker push "$IMAGE_NAME:sha-${GITHUB_SHA:0:12}"
+
+      - name: Deconnexion GHCR
+        if: always()
+        run: docker logout ghcr.io
