@@ -20,9 +20,7 @@ env:
   IMAGE_NAME: ghcr.io/smartmaintenance-ai/smart-maintenance-mlops
 
 jobs:
-
   ci-cd:
-
     runs-on: ubuntu-latest
 
     timeout-minutes: 90
@@ -39,7 +37,7 @@ jobs:
         run: bash ci/run-ci.sh smart-maintenance-mlops:ci
 
       - name: Connexion GHCR
-        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        if: github.ref == 'refs/heads/develop' && github.event_name != 'pull_request'
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -48,13 +46,30 @@ jobs:
             --password-stdin
 
       - name: Publication Docker
-        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        if: github.ref == 'refs/heads/develop' && github.event_name != 'pull_request'
         run: |
-            docker tag smart-maintenance-mlops:ci "$IMAGE_NAME:develop"
-            docker tag smart-maintenance-mlops:ci "$IMAGE_NAME:sha-${GITHUB_SHA:0:12}"
+          set -e
 
-            docker push --platform linux/amd64 "$IMAGE_NAME:develop"
-            docker push --platform linux/amd64 "$IMAGE_NAME:sha-${GITHUB_SHA:0:12}"
+          echo "=== Verification de l'image locale ==="
+          docker image inspect smart-maintenance-mlops:ci \
+            --format '{{.Os}}/{{.Architecture}}'
+
+          echo "=== Attribution des tags ==="
+          docker tag smart-maintenance-mlops:ci "$IMAGE_NAME:develop"
+          docker tag smart-maintenance-mlops:ci "$IMAGE_NAME:sha-${GITHUB_SHA:0:12}"
+
+          echo "=== Publication du tag develop ==="
+          docker push --platform linux/amd64 "$IMAGE_NAME:develop"
+
+          echo "=== Publication du tag SHA ==="
+          docker push --platform linux/amd64 "$IMAGE_NAME:sha-${GITHUB_SHA:0:12}"
+
+          echo "=== Publication terminee avec succes ==="
+
+      - name: Verification de l'image distante
+        if: github.ref == 'refs/heads/develop' && github.event_name != 'pull_request'
+        run: |
+          docker buildx imagetools inspect "$IMAGE_NAME:develop"
 
       - name: Deconnexion GHCR
         if: always()
