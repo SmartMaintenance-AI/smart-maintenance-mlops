@@ -11,6 +11,8 @@ pipeline {
 
     environment {
         IMAGE_NAME = "smart-maintenance-mlops:jenkins"
+        DOCKER_BUILDKIT = '1'
+        BUILDKIT_PROGRESS = 'plain'
     }
 
     stages {
