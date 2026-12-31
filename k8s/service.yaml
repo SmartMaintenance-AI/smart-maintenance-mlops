@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: smartmaintenance-service
+
+spec:
+
+  selector:
+    app: smartmaintenance-api
+
+  ports:
+    - port: 8000
+      targetPort: 8000
+
+  type: ClusterIP
