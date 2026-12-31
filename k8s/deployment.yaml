@@ -3,6 +3,7 @@ kind: Deployment
 
 metadata:
   name: smartmaintenance-api
+  namespace: smartmaintenance
 
 spec:
 

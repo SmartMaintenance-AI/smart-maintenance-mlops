@@ -3,6 +3,7 @@ kind: ConfigMap
 
 metadata:
   name: smartmaintenance-config
+  namespace: smartmaintenance
 
 data:
   PYTHONUNBUFFERED: "1"

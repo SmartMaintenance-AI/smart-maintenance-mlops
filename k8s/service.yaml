@@ -3,6 +3,7 @@ kind: Service
 
 metadata:
   name: smartmaintenance-service
+  namespace: smartmaintenance
 
 spec:
 
