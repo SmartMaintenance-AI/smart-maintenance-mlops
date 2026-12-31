@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: smartmaintenance-api
+
+spec:
+
+  replicas: 2
+
+  strategy:
+    type: RollingUpdate
+
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+
+  selector:
+    matchLabels:
+      app: smartmaintenance-api
+
+  template:
+
+    metadata:
+      labels:
+        app: smartmaintenance-api
+
+    spec:
+      imagePullSecrets:
+        - name: ghcr-secret
+
+      containers:
+
+        - name: api
+
+          image: ghcr.io/smartmaintenance-ai/smart-maintenance-mlops:develop
+
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 8000
+
+          envFrom:
+            - configMapRef:
+                name: smartmaintenance-config
+
+          readinessProbe:
+
+            exec:
+              command:
+                - python
+                - -c
+                - "import json, urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3))['model_loaded']"
+
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+
+          livenessProbe:
+
+            httpGet:
+              path: /
+              port: 8000
+
+            initialDelaySeconds: 40
+            periodSeconds: 15
+
+          resources:
+
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
